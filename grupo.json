@@ -1,10 +1,44 @@
 {
  "_sobre": "Pilotos do grupo. 'codigo' é o código de cliente do kartódromo (o número entre colchetes nos relatórios) e é o jeito mais seguro de reconhecer alguém; 'nome' são pedaços do nome usados quando o código ainda não é conhecido (cada pedaço tem que ser o começo de alguma palavra do nome).",
  "pilotos": [
-  {"apelido": "Raphael", "codigo": "197686", "nome": ["RAPHAEL", "COLLIN"]},
-  {"apelido": "Alcides", "codigo": "218973", "nome": ["ALCIDES"]},
-  {"apelido": "Leão", "codigo": "257240", "nome": ["LEAO", "LIU"]},
-  {"apelido": "Robert", "codigo": "232487", "nome": ["ROBERT", "FUJI"]},
-  {"apelido": "João", "codigo": null, "nome": ["JOAO", "CALASSIO"]}
+  {
+   "apelido": "Raphael",
+   "codigo": "197686",
+   "nome": [
+    "RAPHAEL",
+    "COLLIN"
+   ]
+  },
+  {
+   "apelido": "Alcides",
+   "codigo": "218973",
+   "nome": [
+    "ALCIDES"
+   ]
+  },
+  {
+   "apelido": "Leão",
+   "codigo": "257240",
+   "nome": [
+    "LEAO",
+    "LIU"
+   ]
+  },
+  {
+   "apelido": "Robert",
+   "codigo": "232487",
+   "nome": [
+    "ROBERT",
+    "FUJI"
+   ]
+  },
+  {
+   "apelido": "João",
+   "codigo": "197688",
+   "nome": [
+    "JOAO",
+    "VICTOR"
+   ]
+  }
  ]
 }
