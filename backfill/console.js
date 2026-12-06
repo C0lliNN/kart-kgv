@@ -72,7 +72,7 @@
     const quando = v.horario_inicio || v.horario_inicio_fmt || '';
     try {
       const [prova, tomada, voltas] = await Promise.all([baixar(l.prova), baixar(l.tomada), baixar(l.voltas)]);
-      corridas.push({ quando, item: v.nomeitem || v.item || v.descricao || v.produto || '', prova, tomada, voltas });
+      corridas.push({ quando, item: v.nome_item || v.nomeitem || v.item || v.descricao || v.produto || '', prova, tomada, voltas });
       console.log('ok', quando);
     } catch (e) { console.warn('falhou', quando, e); }
   }

@@ -18,9 +18,9 @@ import re
 import sys
 import unicodedata
 
-from parse_kgv import build
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from parse_kgv import build  # noqa: E402
 INBOX = os.path.join(HERE, "inbox")
 OUT = os.path.join(HERE, "site", "data")
 
