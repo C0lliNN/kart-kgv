@@ -250,9 +250,9 @@
       .attr('role', 'img').attr('aria-label', 'Posição de largada e ao fim de cada volta');
     svg.append('g').attr('class', 'grid').selectAll('line').data(d3.range(v0, N + 1)).join('line')
       .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b).attr('stroke-dasharray', (d) => d === 0 ? '3 3' : null);
-    const step = W < 380 ? 2 : 1;
+    const step = Math.max(1, Math.ceil((N + 1) / Math.max(1, Math.floor((W - 60) / 34))));
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).tickValues(d3.range(v0, N + 1).filter((v) => v === 0 || v === N || v % step === 0)).tickFormat((v) => v === 0 ? 'Grid' : 'V' + v).tickSizeOuter(0));
+      .call(d3.axisBottom(x).tickValues(d3.range(v0, N + 1).filter((v) => v === 0 || (v % step === 0 && N - v >= step / 2) || v === N)).tickFormat((v) => v === 0 ? 'Grid' : 'V' + v).tickSizeOuter(0));
     const yt = d3.range(1, P + 1).filter((p) => p === 1 || p === P || p % 5 === 0);
     svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).tickValues(yt).tickFormat((d) => d + 'º').tickSizeOuter(0));
@@ -319,9 +319,9 @@
       .attr('role', 'img').attr('aria-label', 'Tempo de cada volta dos pilotos escolhidos');
     svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
       .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
-    const step = W < 380 ? 2 : 1;
+    const step = Math.max(1, Math.ceil((N + 1) / Math.max(1, Math.floor((W - 60) / 34))));
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).tickValues(d3.range(1, N + 1).filter((v) => v === 1 || v === N || v % step === 0)).tickFormat((v) => 'V' + v).tickSizeOuter(0));
+      .call(d3.axisBottom(x).tickValues(d3.range(1, N + 1).filter((v) => v === 1 || (v % step === 0 && v > step / 2 + 1 && N - v >= step / 2) || v === N)).tickFormat((v) => 'V' + v).tickSizeOuter(0));
     svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).ticks(5).tickFormat((v) => fmt(v).replace(/\.\d+$/, '')).tickSizeOuter(0));
     const line = d3.line().curve(d3.curveMonotoneX).x((d) => x(d.volta)).y((d) => yy(d.tempo));
