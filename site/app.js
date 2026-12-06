@@ -472,6 +472,71 @@
     renderTables();
   }));
 
+  // ---------- modal: tabela volta a volta ----------
+  const dlg = $('#vav');
+  let vavModo = 'nos';
+  function renderVav() {
+    const race = state.race;
+    if (!race) return;
+    const ps = race.pilotos
+      .filter((p) => vavModo === 'todos' || p.grupo || state.sel.has(p.kart))
+      .sort((a, b) => (a.final ?? 99) - (b.final ?? 99));
+    document.querySelectorAll('[data-vav]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vav === vavModo)));
+    const tb = $('#vav-table');
+    const thead = document.createElement('thead'), hr = document.createElement('tr');
+    const c0 = document.createElement('th'); c0.className = 'v'; c0.textContent = 'Volta'; hr.appendChild(c0);
+    for (const p of ps) {
+      const th = document.createElement('th');
+      th.className = p.grupo ? 'grp' : 'other';
+      const n = document.createElement('div'); n.className = 'n';
+      if (state.sel.has(p.kart)) { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = cor(p.kart); n.appendChild(sw); }
+      n.appendChild(document.createTextNode(curto(p)));
+      const f = document.createElement('div'); f.className = 'f'; f.textContent = (p.final != null ? p.final + 'º' : '—') + ' · kart ' + p.kart;
+      th.append(n, f); hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    const tbody = document.createElement('tbody');
+    const linha = (rot, cel, cls) => {
+      const tr = document.createElement('tr'); if (cls) tr.className = cls;
+      const th = document.createElement('th'); th.className = 'v'; th.textContent = rot; tr.appendChild(th);
+      for (const p of ps) { const td = document.createElement('td'); cel(p, td); tr.appendChild(td); }
+      tbody.appendChild(tr);
+    };
+    const put = (td, t, pos) => {
+      const a = document.createElement('span'); a.className = 't'; a.textContent = t; td.appendChild(a);
+      if (pos != null) { const b = document.createElement('span'); b.className = 'p'; b.textContent = pos; td.appendChild(b); }
+    };
+    if (ps.some((p) => p.grid != null)) linha('Grid', (p, td) => put(td, p.grid != null ? p.grid + 'º' : '—'));
+    for (let v = 1; v <= race.N; v++) {
+      linha('V' + v, (p, td) => {
+        const l = p.laps[v - 1];
+        if (!l) { put(td, '—'); return; }
+        const invalida = p.melhor != null && l.tempo < p.melhor - 0.0005;
+        if (invalida) td.classList.add('inv');
+        else if (p.melhor != null && Math.abs(l.tempo - p.melhor) < 0.0005) td.classList.add('best');
+        else if (p.mediana != null && l.tempo > p.mediana * 1.10) td.classList.add('slow');
+        put(td, fmt(l.tempo), l.pos + 'º');
+      });
+    }
+    linha('Melhor', (p, td) => put(td, fmt(p.melhor), p.volta_melhor ? 'V' + p.volta_melhor : null), 'sum');
+    linha('Típica', (p, td) => put(td, fmt(p.mediana)));
+    linha('Final', (p, td) => {
+      const lider = race.lider;
+      const dif = p === lider ? fmt(p.total) : (lider.laps.length > p.laps.length ? `−${lider.laps.length - p.laps.length} volta(s)` : '+' + (p.total - lider.total).toFixed(3));
+      put(td, p.final != null ? p.final + 'º' : '—', dif);
+    });
+    tb.replaceChildren(thead, tbody);
+  }
+  $('#vav-btn').addEventListener('click', () => {
+    vavModo = 'nos';
+    renderVav();
+    dlg.showModal();
+    $('.modal-body').scrollTo(0, 0);
+  });
+  $('#vav-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  document.querySelectorAll('[data-vav]').forEach((b) => b.addEventListener('click', () => { vavModo = b.dataset.vav; renderVav(); }));
+
   // ---------- navegação ----------
   async function show(id) {
     const corridas = state.index.corridas;

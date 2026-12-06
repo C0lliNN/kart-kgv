@@ -47,7 +47,10 @@
       </section>
 
       <section class="card">
-        <h2>Posição volta a volta</h2>
+        <div class="card-head">
+          <h2>Posição volta a volta</h2>
+          <button class="link-btn" id="vav-btn" aria-haspopup="dialog">Tabela volta a volta</button>
+        </div>
         <div class="chart" id="ch-bump"></div>
       </section>
 
@@ -90,5 +93,19 @@
     </div>
   </main>
 </div>
+
+<dialog class="modal" id="vav" aria-labelledby="vav-title">
+  <div class="modal-head">
+    <h2 id="vav-title">Volta a volta</h2>
+    <div class="seg" role="group" aria-label="Quem mostrar">
+      <button type="button" data-vav="nos" aria-pressed="true">Nós</button>
+      <button type="button" data-vav="todos" aria-pressed="false">Todos</button>
+    </div>
+    <button class="close-btn" id="vav-close" aria-label="Fechar">✕</button>
+  </div>
+  <div class="modal-body">
+    <table class="vav" id="vav-table"></table>
+  </div>
+</dialog>
 </body>
 </html>
