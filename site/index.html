@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kart KGV</title>
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" aria-label="Abrir histórico de corridas" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <span class="brand">🏁 Kart KGV</span>
+    <span class="topbar-race" id="topbar-race"></span>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Histórico de corridas">
+    <div class="sidebar-head">
+      <span class="brand">🏁 Kart KGV</span>
+      <button class="close-btn" id="close-btn" aria-label="Fechar">✕</button>
+    </div>
+    <nav id="race-list" class="race-list"></nav>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="main">
+    <div class="loading" id="loading">Carregando…</div>
+    <div id="race" hidden>
+      <header class="race-head">
+        <h1 id="race-title"></h1>
+        <p class="race-sub" id="race-sub"></p>
+      </header>
+
+      <section class="tiles" id="tiles"></section>
+
+      <section class="pilots">
+        <div class="chips" id="chips-grupo"></div>
+        <div class="chips" id="chips-outros" hidden></div>
+        <button class="link-btn" id="mais-btn" aria-expanded="false">Mostrar mais pilotos</button>
+      </section>
+
+      <section class="card">
+        <h2>Posição volta a volta</h2>
+        <div class="chart" id="ch-bump"></div>
+      </section>
+
+      <section class="card">
+        <h2>Tempo de cada volta</h2>
+        <div class="chart" id="ch-tempos"></div>
+      </section>
+
+      <div class="grid2">
+        <section class="card">
+          <h2>Melhor volta</h2>
+          <div class="chart" id="ch-melhor"></div>
+        </section>
+        <section class="card">
+          <h2>Ritmo: melhor volta × volta típica</h2>
+          <div class="chart" id="ch-ritmo"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Resultado da prova</h2>
+          <button class="link-btn" data-todos="resultado" aria-pressed="false">Ver todos</button>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="tb-resultado"></table></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Tomada de tempo</h2>
+          <button class="link-btn" data-todos="tomada" aria-pressed="false">Ver todos</button>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="tb-tomada"></table></div>
+      </section>
+
+      <details class="notes">
+        <summary>Como os números são calculados</summary>
+        <p>Posição por volta: ordem de passagem pela linha ao fim de cada volta. Grid: posição na tomada de tempo. Melhor volta: a oficial do relatório (voltas incompletas são ignoradas). Volta típica: mediana das voltas. Constância (σ): desvio padrão das voltas até 10% acima da mediana do piloto.</p>
+      </details>
+    </div>
+  </main>
+</div>
+</body>
+</html>
