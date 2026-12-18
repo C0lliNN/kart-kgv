@@ -7,8 +7,12 @@ Histórico das corridas do grupo no Kartódromo Granja Viana: posição volta a 
 ## Como funciona
 
 1. Depois de cada bateria o kartódromo manda o e-mail "Resultados da Corrida", com 3 links que valem 24 h.
-2. Um Google Apps Script na conta do Raphael (`apps-script/Code.gs`) olha o Gmail a cada 15 min, baixa os 3 relatórios e grava em `inbox/<data>_<hora>/` neste repositório.
+2. Um Google Apps Script na conta do Raphael (`apps-script/Code.gs`) olha o Gmail a cada 15 min (e-mails do kartódromo ou encaminhados por alguém da turma), baixa os 3 relatórios e grava em `inbox/<data>_<hora>/` neste repositório.
 3. O GitHub Actions (`.github/workflows/site.yml`) roda `build_site.py` e publica o site no GitHub Pages.
+
+**Não correu na bateria?** Peça para quem correu encaminhar o e-mail para o Raphael no mesmo dia, sem mudar o assunto. O prazo de 24 h conta do e-mail original, não do encaminhamento.
+
+O Apps Script não se atualiza sozinho: quando `apps-script/Code.gs` mudar, cole a versão nova no projeto e salve.
 
 ## Configurar o Apps Script (uma vez)
 

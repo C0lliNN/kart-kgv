@@ -2,7 +2,8 @@
  * Kart KGV — busca os resultados no Gmail e manda para o GitHub.
  *
  * Roda a cada 15 minutos (gatilho de tempo). Para cada e-mail novo
- * "Kartódromo Granja Viana - Resultados da Corrida":
+ * "Kartódromo Granja Viana - Resultados da Corrida", vindo direto do kartódromo
+ * ou encaminhado por alguém da turma:
  *   1. lê Data/Horário e os 3 links (prova, tomada, volta-a-volta);
  *   2. baixa os relatórios (os links valem 24 h);
  *   3. grava em inbox/<AAAA-MM-DD_HHMM>/ no repositório, num único commit;
@@ -15,7 +16,10 @@
  */
 
 const ROTULO = 'kart-kgv';
-const BUSCA = 'from:contato@kartgranjaviana.com.br subject:"Resultados da Corrida" newer_than:2d -label:' + ROTULO;
+// Sem filtro de remetente, para pegar também os encaminhados. Os relatórios só são
+// baixados do próprio site do kartódromo (ver LINK), seja quem for o remetente.
+const BUSCA = 'subject:"Resultados da Corrida" newer_than:2d -label:' + ROTULO;
+const LINK = /https:\/\/reservas\.kartodromogranjaviana\.com\.br\/kgv\/reserva_online\/obterResultadoPistaToken\/\?[^\s"'<>)]+/g;
 const TIPOS = { prova: 'prova', tomada: 'tomada', volta_a_volta: 'voltas' };
 
 function verificarEmails() {
@@ -45,28 +49,64 @@ function processarMensagem(msg, token, repo) {
   const texto = msg.getPlainBody() || html.replace(/<[^>]+>/g, ' ');
 
   const links = {};
-  const re = /https:\/\/reservas\.kartodromogranjaviana\.com\.br\/kgv\/reserva_online\/obterResultadoPistaToken\/\?[^\s"'<>)]+/g;
-  for (const raw of (html.match(re) || [])) {
+  for (const raw of (html.match(LINK) || [])) {
     const url = raw.replace(/&amp;/g, '&');
     const tipo = tipoDoToken(url);
     if (tipo && TIPOS[tipo]) links[TIPOS[tipo]] = url;
   }
-  if (!links.prova || !links.voltas) throw new Error('links não encontrados no e-mail');
+  if (!Object.keys(links).length) { // ex.: um "valeu!" respondido na mesma conversa
+    console.log('Sem links, ignorado: ' + msg.getSubject() + ' ' + msg.getDate());
+    return;
+  }
+  if (!links.prova || !links.voltas) throw new Error('faltam links no e-mail');
 
-  const d = texto.match(/Data\s*:?\s*(\d\d)\/(\d\d)\/(\d{4})/);
-  const h = texto.match(/Hor[áa]rio\s*:?\s*(\d\d):(\d\d)/);
-  const desc = texto.match(/Descri[çc][ãa]o\s*:?\s*([^\n]+)/);
-  if (!d || !h) throw new Error('não achei Data/Horário no e-mail');
-  const id = `${d[3]}-${d[2]}-${d[1]}_${h[1]}${h[2]}`;
+  const { data, hora, descricao } = dadosDaBateria(texto);
+  const id = `${data}_${hora.replace(':', '')}`;
+  if (jaExiste(repo, token, id)) { // a mesma corrida pode chegar direto e encaminhada
+    console.log('Já estava no repositório: ' + id);
+    return;
+  }
 
   const arquivos = {};
-  for (const nome of Object.keys(links)) arquivos[`inbox/${id}/${nome}.html`] = baixar(links[nome]);
-  const meta = { data: `${d[3]}-${d[2]}-${d[1]}`, hora: `${h[1]}:${h[2]}`, origem: 'email' };
-  if (desc) meta.descricao = desc[1].trim();
+  for (const nome of Object.keys(links)) {
+    const relatorio = baixar(links[nome]);
+    if (relatorio === null) { // não adianta tentar de novo
+      console.warn('Links expirados, corrida perdida: ' + id);
+      return;
+    }
+    arquivos[`inbox/${id}/${nome}.html`] = relatorio;
+  }
+  const meta = { data: data, hora: hora, origem: 'email' };
+  if (descricao) meta.descricao = descricao;
   arquivos[`inbox/${id}/meta.json`] = JSON.stringify(meta);
 
   commit(repo, token, arquivos, `Corrida ${meta.data} ${meta.hora}`);
   console.log('Enviado: ' + id);
+}
+
+/**
+ * Lê Data, Horário e Descrição do texto do e-mail. Nos encaminhados o Gmail escreve os
+ * rótulos em negrito como "*Data*", e o cabeçalho do encaminhamento pode ter a sua própria
+ * "Data:", por isso só vale o que vem depois de "Dados da bateria".
+ */
+function dadosDaBateria(texto) {
+  const t = texto.slice(Math.max(0, texto.search(/Dados da bateria/i)));
+  const d = t.match(/Data[\s*:>]*(\d\d)\/(\d\d)\/(\d{4})/);
+  const h = t.match(/Hor[áa]rio[\s*:>]*(\d\d):(\d\d)/);
+  const desc = t.match(/Descri[çc][ãa]o[\s*:>]*(.+?)[\s*]*(?:\n|Data[\s*:>]*\d|$)/);
+  if (!d || !h) throw new Error('não achei Data/Horário no e-mail');
+  return { data: `${d[3]}-${d[2]}-${d[1]}`, hora: `${h[1]}:${h[2]}`, descricao: desc ? desc[1] : null };
+}
+
+function jaExiste(repo, token, id) {
+  const r = UrlFetchApp.fetch(`https://api.github.com/repos/${repo}/contents/inbox/${id}/prova.html?ref=main`, {
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    muteHttpExceptions: true,
+  });
+  const code = r.getResponseCode();
+  if (code === 404) return false;
+  if (code === 200) return true;
+  throw new Error('GitHub ' + code + ': ' + r.getContentText().slice(0, 300));
 }
 
 function tipoDoToken(url) {
@@ -81,10 +121,11 @@ function tipoDoToken(url) {
   }
 }
 
+/** Devolve o HTML do relatório, ou null se o link expirou. */
 function baixar(url) {
   const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
   const code = r.getResponseCode();
-  if (code === 410) throw new Error('link expirado');
+  if (code === 410) return null;
   if (code !== 200) throw new Error('HTTP ' + code + ' em ' + url);
   const txt = r.getContentText('UTF-8');
   if (txt.trim().charAt(0) === '{') { // às vezes vem JSON com o arquivo em base64
